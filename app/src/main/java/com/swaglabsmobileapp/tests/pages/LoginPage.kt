@@ -19,7 +19,7 @@ class LoginPage {
     private val loginButton = AppiumBy.accessibilityId("test-LOGIN")
     private val errorContainer = AppiumBy.accessibilityId("test-Error message")
 
-    @Step("Login with username: {username} and password: {password}")
+    @Step("Login with username: {username}")
     fun login(username: String, password: String) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(usernameInput))
         driver.findElement(usernameInput).sendKeys(username)
@@ -39,6 +39,17 @@ class LoginPage {
     fun isLoginButtonDisplayed(): Boolean {
         return try {
             driver.findElement(loginButton).isDisplayed
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    @Step("Check if products screen is displayed")
+    fun isProductsScreenDisplayed(): Boolean {
+        return try {
+            // Дожидаемся рендера экрана продуктов (меню test-Menu)
+            wait.until(ExpectedConditions.visibilityOfElementLocated(AppiumBy.accessibilityId("test-Menu")))
+            true
         } catch (e: Exception) {
             false
         }

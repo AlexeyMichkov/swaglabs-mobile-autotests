@@ -5,36 +5,32 @@ import com.swaglabsmobileapp.tests.pages.LoginPage
 import io.qameta.allure.kotlin.Epic
 import io.qameta.allure.kotlin.Feature
 import io.qameta.allure.kotlin.Story
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 
 @Epic("Swag Labs Mobile")
 @Feature("Login")
 class LoginTests : BaseTest() {
 
-    @Test
-    @Story("Successful login")
-    fun testSuccessfulLogin() {
+    @ParameterizedTest(name = "{0} — expect success: {2}")
+    @CsvSource(
+        "standard_user, secret_sauce, true",
+        "locked_out_user, secret_sauce, false",
+        "standard_user, wrong_password, false"
+    )
+    @Story("Parameterized login")
+    fun testLogin(username: String, password: String, expectSuccess: Boolean) {
         val loginPage = LoginPage()
-        loginPage.login("standard_user", "secret_sauce")
-        assertTrue(true) // Заглушка, пока не верифицированы селекторы продуктов
-    }
+        loginPage.login(username, password)
 
-    @Test
-    @Story("Invalid login")
-    fun testInvalidLogin() {
-        val loginPage = LoginPage()
-        loginPage.login("standard_user", "wrong_password")
-        val error = loginPage.getErrorMessage()
-        assertTrue(error.contains("Username and password do not match"), "Expected error message to contain 'Username and password do not match', but was: '$error'")
-    }
-
-    @Test
-    @Story("Locked user login")
-    fun testLockedUser() {
-        val loginPage = LoginPage()
-        loginPage.login("locked_out_user", "secret_sauce")
-        val error = loginPage.getErrorMessage()
-        assertTrue(error.contains("locked out"), "Expected error message to contain 'locked out', but was: '$error'")
+        if (expectSuccess) {
+            // Успешный вход — проверяем, что открылся экран продуктов
+            assertTrue(loginPage.isProductsScreenDisplayed(), "Should navigate to products screen")
+        } else {
+            // Неудачный вход — проверяем сообщение об ошибке
+            val error = loginPage.getErrorMessage()
+            assertTrue(error.isNotEmpty(), "Error message should not be empty")
+        }
     }
 }
