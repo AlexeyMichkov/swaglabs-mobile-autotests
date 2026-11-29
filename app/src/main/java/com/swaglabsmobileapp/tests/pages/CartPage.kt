@@ -18,6 +18,15 @@ class CartPage {
     private val cartTitle = AppiumBy.accessibilityId("test-Cart Content")
     private val cartItem = AppiumBy.accessibilityId("test-Item")
 
+    // Checkout: Your Info (реальные селекторы из Appium Inspector)
+    private val checkoutTitle = AppiumBy.accessibilityId("test-Checkout: Your Info")
+    private val firstNameInput = AppiumBy.accessibilityId("test-First Name")
+    private val lastNameInput = AppiumBy.accessibilityId("test-Last Name")
+    private val zipInput = AppiumBy.accessibilityId("test-Zip/Postal Code")
+    private val continueButton = AppiumBy.accessibilityId("test-CONTINUE")
+    // Checkout: Overview
+    private val checkoutOverview = AppiumBy.accessibilityId("test-CHECKOUT: OVERVIEW")
+
     // Короткое ожидание для проверок «пусто/не пусто», чтобы не ждать 15с на пустой корзине
     private val shortWait = WebDriverWait(driver, Duration.ofSeconds(3))
 
@@ -46,6 +55,45 @@ class CartPage {
     fun isCheckoutButtonDisplayed(): Boolean {
         return try {
             driver.findElement(checkoutButton).isDisplayed
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    @Step("Check that checkout form is displayed")
+    fun isCheckoutFormDisplayed(): Boolean {
+        return try {
+            // Дождаться появления формы оформления заказа и всех полей
+            wait.until(ExpectedConditions.visibilityOfElementLocated(checkoutTitle))
+            driver.findElement(firstNameInput).isDisplayed &&
+                driver.findElement(lastNameInput).isDisplayed &&
+                driver.findElement(zipInput).isDisplayed &&
+                driver.findElement(continueButton).isDisplayed
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    @Step("Fill checkout info: firstName={firstName}, lastName={lastName}, zipCode={zipCode}")
+    fun fillCheckoutInfo(firstName: String, lastName: String, zipCode: String) {
+        // Поля рендерятся на экране checkout; дожидаемся каждого перед вводом
+        wait.until(ExpectedConditions.visibilityOfElementLocated(firstNameInput)).sendKeys(firstName)
+        wait.until(ExpectedConditions.visibilityOfElementLocated(lastNameInput)).sendKeys(lastName)
+        wait.until(ExpectedConditions.visibilityOfElementLocated(zipInput)).sendKeys(zipCode)
+    }
+
+    @Step("Tap CONTINUE on checkout")
+    fun tapContinue() {
+        wait.until(ExpectedConditions.elementToBeClickable(continueButton))
+        driver.findElement(continueButton).click()
+    }
+
+    @Step("Check that checkout overview is displayed")
+    fun isCheckoutOverviewDisplayed(): Boolean {
+        return try {
+            // После CONTINUE открывается CHECKOUT: OVERVIEW
+            wait.until(ExpectedConditions.visibilityOfElementLocated(checkoutOverview))
+            true
         } catch (e: Exception) {
             false
         }

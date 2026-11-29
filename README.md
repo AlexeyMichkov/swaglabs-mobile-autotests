@@ -90,3 +90,27 @@ app/src/test/java/com/swaglabsmobileapp/tests/
   BaseTest.kt # скриншот при падении + закрытие драйвера
   ui/         # CartTests, LoginTests
 ```
+
+## 🔗 TestRail Integration
+
+**Skeleton** (без реальных credentials интеграция не работает, но ничего не ломает — *conditional execution*).
+
+Классы:
+- com.swaglabsmobileapp.tests.integration.TestRailClient — addResultForCase(runId, caseId, statusId, comment), isEnabled()
+- com.swaglabsmobileapp.tests.config.TestRailConfig — читает переменные окружения; isConfigured() == true только если всё задано
+
+### Настройка
+1. Создай TestRail API key и проект; получи projectId.
+2. Добавь переменные окружения (локально или в GitHub → Settings → Secrets and variables → Actions):
+   - TESTRAIL_BASE_URL (например https://yourcompany.testrail.io)
+   - TESTRAIL_USERNAME
+   - TESTRAIL_API_KEY
+   - TESTRAIL_PROJECT_ID
+3. В GitHub Actions они пробрасываются в шаг Run UI tests через secrets.*.
+4. Сопоставь тесты с кейсами TestRail, например @Tag("C123") на тесте плюс testrail runId, и вызови TestRailClient(...).addResultForCase(runId, caseId, statusId).
+
+### Поведение
+- BaseTest.@AfterEach делает это только если TestRailConfig.isConfigured().
+- Без credentials — TestRail integration disabled, **6/6 тестов не зависят от TestRail**.
+
+**TestRail — платный сервис.** Это *skeleton*; реальная отправка результатов не реализована до конца (нужен mapping тест→case_id и runId).

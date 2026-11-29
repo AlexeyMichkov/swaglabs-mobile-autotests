@@ -1,5 +1,6 @@
-﻿package com.swaglabsmobileapp.tests
+package com.swaglabsmobileapp.tests
 
+import com.swaglabsmobileapp.tests.config.TestRailConfig
 import com.swaglabsmobileapp.tests.drivers.DriverFactory
 import io.qameta.allure.Allure
 import org.junit.jupiter.api.AfterEach
@@ -21,6 +22,12 @@ abstract class BaseTest {
     @AfterEach
     fun tearDown(testInfo: TestInfo) {
         // Закрываем сессию Appium и обнуляем singleton драйвера
+        // TestRail skeleton: отправляется только при заданных credentials (TESTRAIL_*), иначе no-op
+        if (TestRailConfig.isConfigured()) {
+            // Отправка результата в TestRail.
+            // Нужен mapping между тестом и case_id — например @Tag("C123") на тесте,
+            // и testrail run id. См. TestRailClient.addResultForCase(...).
+        }
         DriverFactory.quitDriver()
     }
 }

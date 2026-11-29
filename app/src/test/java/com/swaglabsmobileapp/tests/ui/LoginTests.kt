@@ -6,11 +6,14 @@ import io.qameta.allure.kotlin.Epic
 import io.qameta.allure.kotlin.Feature
 import io.qameta.allure.kotlin.Story
 import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
 @Epic("Swag Labs Mobile")
 @Feature("Login")
+@Execution(ExecutionMode.CONCURRENT)
 class LoginTests : BaseTest() {
 
     @ParameterizedTest(name = "{0} — expect success: {2}")

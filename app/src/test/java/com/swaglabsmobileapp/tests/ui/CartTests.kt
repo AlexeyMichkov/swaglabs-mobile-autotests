@@ -8,10 +8,13 @@ import io.qameta.allure.kotlin.Epic
 import io.qameta.allure.kotlin.Feature
 import io.qameta.allure.kotlin.Story
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.Assertions.*
 
 @Epic("Swag Labs Mobile")
 @Feature("Cart")
+@Execution(ExecutionMode.CONCURRENT)
 class CartTests : BaseTest() {
 
     @Test
@@ -58,6 +61,11 @@ class CartTests : BaseTest() {
         productsPage.addToCart(0)
         productsPage.openCart()
         cartPage.goToCheckout()
-        assertTrue(true)
+
+        // Реальная проверка вместо заглушки (реальные селекторы Swag Labs checkout)
+        assertTrue(cartPage.isCheckoutFormDisplayed(), "Checkout form should be displayed")
+        cartPage.fillCheckoutInfo("Test", "User", "12345")
+        cartPage.tapContinue()
+        assertTrue(cartPage.isCheckoutOverviewDisplayed(), "Checkout overview should be displayed after CONTINUE")
     }
 }
