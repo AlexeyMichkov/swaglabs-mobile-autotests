@@ -114,3 +114,40 @@ app/src/test/java/com/swaglabsmobileapp/tests/
 - Без credentials — TestRail integration disabled, **6/6 тестов не зависят от TestRail**.
 
 **TestRail — платный сервис.** Это *skeleton*; реальная отправка результатов не реализована до конца (нужен mapping тест→case_id и runId).
+
+## ☁️ Облачные устройства
+
+Проект поддерживает запуск тестов на BrowserStack и Sauce Labs (**skeleton**; без credentials ничего не ломается, локальный эмулятор используется по умолчанию). Облачные сервисы — платные.
+
+### Настройка
+1. Получи credentials на https://www.browserstack.com/ или https://saucelabs.com/
+2. Установи переменные окружения:
+```bash
+export CLOUD_PROVIDER=browserstack      # "browserstack" | "saucelabs"
+export CLOUD_USERNAME=your_username
+export CLOUD_ACCESS_KEY=your_access_key
+export CLOUD_OS_VERSION=13.0
+export CLOUD_DEVICE_NAME="Google Pixel 7"
+# при необходимости APK в облаке:
+export CLOUD_APP_PATH=https://.../app.apk
+```
+3. Запусти тесты: `./gradlew clean test` (локально `.\gradlew clean test`).
+
+### GitHub Actions
+Добавь секреты (Settings → Secrets → Actions): `CLOUD_PROVIDER`, `CLOUD_USERNAME`, `CLOUD_ACCESS_KEY`.
+```yaml
+- name: Run UI tests on cloud
+  if: vars.CLOUD_PROVIDER != ''
+  env:
+    CLOUD_PROVIDER: ${{ secrets.CLOUD_PROVIDER }}
+    CLOUD_USERNAME: ${{ secrets.CLOUD_USERNAME }}
+    CLOUD_ACCESS_KEY: ${{ secrets.CLOUD_ACCESS_KEY }}
+  run: ./gradlew clean test
+```
+Без credentials тесты запускаются на локальном эмуляторе.
+
+## 🗺️ Roadmap
+
+- [ ] Kotlin Multiplatform (Android + iOS) — см. [план миграции](docs/KMP_MIGRATION_PLAN.md)
+- [ ] Интеграция с TestRail (требует credentials)
+- [ ] Облачные устройства BrowserStack/Sauce Labs (требует credentials)

@@ -1,1 +1,2 @@
 com.swaglabsmobileapp.tests.allure.StepScreenshotListener
+com.swaglabsmobileapp.tests.allure.PerformanceStepListener

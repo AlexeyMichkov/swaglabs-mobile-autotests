@@ -11,12 +11,15 @@ import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.api.extension.TestExecutionExceptionHandler
 import org.openqa.selenium.OutputType
 import java.io.ByteArrayInputStream
+import java.util.Base64
 
 @ExtendWith(ScreenshotOnFailureExtension::class)
 abstract class BaseTest {
     @BeforeEach
     fun setUp() {
         DriverFactory.createAndroidDriver()
+        // Запись видео сессии
+        DriverFactory.startRecording()
     }
 
     @AfterEach
@@ -28,6 +31,8 @@ abstract class BaseTest {
             // Нужен mapping между тестом и case_id — например @Tag("C123") на тесте,
             // и testrail run id. См. TestRailClient.addResultForCase(...).
         }
+        // Останавливаем запись (на успешном тесте видео не сохраняем); безопасно повторно
+        DriverFactory.stopRecording(testInfo.displayName)
         DriverFactory.quitDriver()
     }
 }
@@ -57,6 +62,22 @@ class ScreenshotOnFailureExtension : TestExecutionExceptionHandler {
         } catch (e: Exception) {
             println("Failed to take screenshot: ${e.message}")
         }
+        // Video on failure
+        try {
+            val video = DriverFactory.stopRecording(testName)
+            if (video != null) {
+                val videoBytes = Base64.getDecoder().decode(video)
+                Allure.addAttachment(
+                    "Video on failure: $testName",
+                    "video/mp4",
+                    ByteArrayInputStream(videoBytes),
+                    "mp4"
+                )
+            }
+        } catch (e: Exception) {
+            println("Failed to attach video: ${e.message}")
+        }
+
         // Пробрасываем исходное исключение, чтобы тест остался failed
         throw throwable
     }

@@ -1,4 +1,4 @@
-﻿package com.swaglabsmobileapp.tests.pages
+package com.swaglabsmobileapp.tests.pages
 
 import com.swaglabsmobileapp.tests.drivers.DriverFactory
 import io.appium.java_client.AppiumBy
@@ -11,9 +11,17 @@ import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
 class LoginPage {
+    
     private val driver: AndroidDriver = DriverFactory.getDriver()
     private val wait = WebDriverWait(driver, Duration.ofSeconds(10))
 
+    @Step("Open login screen")
+    fun open() {
+        // Appium уже запустил приложение через capabilities, просто ждём отображения
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            io.appium.java_client.AppiumBy.accessibilityId("test-Username")
+        ))
+    }
     private val usernameInput = AppiumBy.accessibilityId("test-Username")
     private val passwordInput = AppiumBy.accessibilityId("test-Password")
     private val loginButton = AppiumBy.accessibilityId("test-LOGIN")

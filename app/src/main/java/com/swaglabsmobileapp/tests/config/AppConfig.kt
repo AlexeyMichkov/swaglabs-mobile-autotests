@@ -8,4 +8,7 @@ object AppConfig {
     const val APP_PACKAGE = "com.swaglabsmobileapp"
     const val APP_ACTIVITY = ".MainActivity"
     const val APPIUM_URL = "http://localhost:4723"
+
+    // URL APK в облаке (CloudConfig); если null — используется локальный APP_PATH
+    val appPath: String? = System.getenv("CLOUD_APP_PATH")
 }
