@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     alias(libs.plugins.android.application)
     id("io.qameta.allure")
 }
@@ -41,7 +41,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
-    // Appium, Selenium, JUnit 5 и Allure
+    // Appium, Selenium, JUnit 5 Рё Allure
     implementation("io.appium:java-client:11.0.0")
     implementation("org.seleniumhq.selenium:selenium-java:4.27.0")
     implementation("io.qameta.allure:allure-java-commons:2.24.0")
@@ -64,4 +64,14 @@ allure {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+configurations.all {
+    resolutionStrategy {
+        eachDependency {
+            if (requested.group == "org.seleniumhq.selenium") {
+                useVersion("4.27.0")
+            }
+        }
+        force("org.seleniumhq.selenium:selenium-api:4.27.0")
+    }
 }
